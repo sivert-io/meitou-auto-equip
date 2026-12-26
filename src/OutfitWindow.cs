@@ -11,12 +11,14 @@ sealed class OutfitWindow(ModContext context)
     const float Width = 900, Height = 660;
 
     ulong _chosen;
-    bool _open, _noWindow;
+    bool _open, _noWindow, _broken;
     long _asked;
 
     public void Register()
     {
-        context.MeitouUi.AddPanel("mod:" + context.Id + ":" + Id, new MeitouPanelOptions("Outfitter", Width, Height), (_, canvas, rect) => Draw(canvas, rect));
+        // OpenWindow finds the window under its plain name since Meitou 0.47, and under the long one before that. Only one of the two ever opens
+        foreach (string name in new[] { Id, "mod:" + context.Id + ":" + Id })
+            context.MeitouUi.AddPanel(name, new MeitouPanelOptions("Outfitter", Width, Height), (_, canvas, rect) => DrawSafely(canvas, rect));
         ModMenu.Add(context, "outfit", 14, quick: false, (canvas, rect, _) =>
         {
             bool pressed = canvas.Button("outfit-pill", rect, "Outfitter", selected: context.Interface.IsWindowOpen(Id), tooltip: "Give everyone the best gear you own");
@@ -31,17 +33,23 @@ sealed class OutfitWindow(ModContext context)
         else if (!context.Interface.OpenWindow(Id)) _noWindow = true;
     }
 
+    // Only the classic interface can't show the window. Versions before 0.51 don't say which one is on
+    string WhyNot() => typeof(MeitouUiApi).GetProperty("Active")?.GetValue(context.MeitouUi) is false
+        ? "Outfitter only works with the Meitou interface, not the classic one."
+        : "Outfitter can't open its window. Meitou's log.txt says why.";
+
     public void Frame(ModFrame frame)
     {
         if (_noWindow)
         {
             _noWindow = false;
-            frame.Notify("Outfitter only works with the Meitou interface, not the classic one.", error: true);
+            frame.Notify(WhyNot(), error: true);
         }
         bool open = context.Interface.IsWindowOpen(Id);
         if (open != _open)
         {
             _open = OutfitSystem.Wanted = open;
+            _broken = false;        // opening it again tries again
             if (open) Send(new RefreshCommand { Tick = context.Tick });
             else OutfitSystem.Published = OutfitView.Empty;
         }
@@ -53,6 +61,27 @@ sealed class OutfitWindow(ModContext context)
     {
         _asked = Environment.TickCount64;
         context.Enqueue(command);
+    }
+
+    // The game keeps a window shut for good once drawing it fails, so a failure stays in here: it goes in the log and the window says so
+    void DrawSafely(IMeitouCanvas c, UiRect r)
+    {
+        if (!_broken)
+        {
+            try
+            {
+                Draw(c, r);
+                return;
+            }
+            catch (Exception e)
+            {
+                _broken = true;
+                context.LogError("The window failed: " + e);
+            }
+        }
+        float s = c.Scale;
+        c.Text("Something went wrong. Close this and open it again.", r.X + 10 * s, r.Y + 30 * s, 12, c.Tokens.BadBright);
+        c.Text("If it keeps happening, send me Meitou's log.txt.", r.X + 10 * s, r.Y + 50 * s, 12, c.Tokens.GreyedBright);
     }
 
     void Draw(IMeitouCanvas c, UiRect r)
@@ -92,19 +121,22 @@ sealed class OutfitWindow(ModContext context)
         float s = c.Scale, rowH = 40 * s, gap = 4 * s;
         var t = c.Tokens;
         float content = view.People.Count * (rowH + gap) + gap, offset = c.BeginScrollWell("people", r, content);
-        for (int i = 0; i < view.People.Count; i++)
+        try
         {
-            var p = view.People[i];
-            var row = new UiRect(r.X + 5 * s, r.Y + gap + i * (rowH + gap) - offset, r.Width - 20 * s, rowH);
-            if (row.Y < r.Y - 1 || row.Y + rowH > r.Y + r.Height + 1) continue;     // the game's buttons ignore the well's clip, so only whole rows
-            bool on = p.Id == _chosen;
-            if (c.Button("person" + i, row, "", selected: on)) _chosen = p.Id;
-            c.Text(Cut(p.Name, row.Width - 90 * s, s), row.X + 8 * s, row.Y + 5 * s, 13, on ? t.SelectedInk : t.Main);
-            string right = p.Changes == 0 ? "" : p.Changes == 1 ? "1 change" : $"{p.Changes} changes";
-            c.Text(right, row.X + row.Width - right.Length * 6.2f * s - 8 * s, row.Y + 6 * s, 11, on ? t.SelectedInk : t.BrassLight);
-            c.Text(Cut(p.Doing.Length > 0 ? p.Doing : Names.Of(p.Focus), row.Width - 16 * s, s), row.X + 8 * s, row.Y + 22 * s, 11, on ? t.SelectedInk : t.GreyedBright);
+            for (int i = 0; i < view.People.Count; i++)
+            {
+                var p = view.People[i];
+                var row = new UiRect(r.X + 5 * s, r.Y + gap + i * (rowH + gap) - offset, r.Width - 20 * s, rowH);
+                if (row.Y < r.Y - 1 || row.Y + rowH > r.Y + r.Height + 1) continue;     // the game's buttons ignore the well's clip, so only whole rows
+                bool on = p.Id == _chosen;
+                if (c.Button("person" + i, row, "", selected: on)) _chosen = p.Id;
+                c.Text(Cut(p.Name, row.Width - 90 * s, s), row.X + 8 * s, row.Y + 5 * s, 13, on ? t.SelectedInk : t.Main);
+                string right = p.Changes == 0 ? "" : p.Changes == 1 ? "1 change" : $"{p.Changes} changes";
+                c.Text(right, row.X + row.Width - right.Length * 6.2f * s - 8 * s, row.Y + 6 * s, 11, on ? t.SelectedInk : t.BrassLight);
+                c.Text(Cut(p.Doing.Length > 0 ? p.Doing : Names.Of(p.Focus), row.Width - 16 * s, s), row.X + 8 * s, row.Y + 22 * s, 11, on ? t.SelectedInk : t.GreyedBright);
+            }
         }
-        c.EndScrollWell();
+        finally { c.EndScrollWell(); }
         ScrollBar(c, r, content, offset);
     }
 
