@@ -22,6 +22,8 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
     const int StepTicks = 10;
     const int MostTries = 8;
     const int Patience = 30 * 180;      // give up on someone who's knocked out, fighting or busy with your orders for this long
+    const int Longest = 30 * 300;       // and on any one thing after this long, however it goes
+    const float TooFar = Planner.Near * 1.5f;       // the one who has it has left, so nobody runs after them
     const float Arm = 45, StoppedArm = 90, Floor = 30;
 
     internal static volatile bool Wanted;
@@ -34,7 +36,7 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
         public string Slot = "";
         public ItemInstance? Item;
         public bool PutAway;
-        public int Tries, Waited;
+        public int Tries, Waited, Spent;
         public Vector3 Sent;
         public bool Walking;
         public bool Emptied;            // they already dropped off the old piece to make room
@@ -46,6 +48,7 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
     int _done, _failed;
     readonly HashSet<string> _outOfReach = [];     // storages somebody couldn't get to
     bool _noRoom;
+    readonly List<string> _full = [];       // who had no room for something
     string _why = "";       // for the test log
     long _next;
     Scores? _scores;
@@ -68,6 +71,11 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
     public void SlowWorld(World world)
     {
         Test(world);
+        if (_errands.Count > 0 && Alarm)
+        {
+            Stop(world);
+            world.PostAll($"Outfitter: stopped because the alarm bell rings. {_done} pieces of gear changed so far.");
+        }
         if (_errands.Count > 0 && world.Tick % StepTicks == 0) Work(world);
         if (Wanted && Environment.TickCount64 >= _next) Publish(world);
     }
@@ -115,8 +123,14 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
     void Start(World world, ulong who)
     {
         if (Plans() is not { } planner) return;
+        if (Alarm)
+        {
+            world.PostAll("Outfitter: not while the alarm bell rings.");
+            return;
+        }
         if (_errands.Count > 0) Stop(world);
         (_done, _failed) = (0, 0);
+        _full.Clear();
         _off.Clear();
         _outOfReach.Clear();
         foreach (var change in planner.Plan(world, People(world)))
@@ -124,6 +138,9 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
         if (_errands.Count > 0) Work(world);
         else world.PostAll("Outfitter: everyone already has the best you own.");
     }
+
+    // Whether my Alarm Bell mod is there and rings: people have a place to be then
+    static bool Alarm => AppDomain.CurrentDomain.GetData("sivert.alarmbell.ringing") is Func<bool> { } ringing && ringing();
 
     void Stop(World world)
     {
@@ -175,7 +192,9 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
     void Finished(World world)
     {
         string done = _done == 1 ? "1 piece of gear changed" : $"{_done} pieces of gear changed";
-        world.PostAll(_failed == 0 ? $"Outfitter: done, {done}." : $"Outfitter: done, {done}. {_failed} couldn't be reached or didn't fit.");
+        int missed = _failed - _full.Count;
+        string full = _full.Count == 0 ? "" : " No room for: " + string.Join(", ", _full) + ".";
+        world.PostAll($"Outfitter: done, {done}.{full}" + (missed > 0 ? $" {missed} couldn't be reached or didn't fit." : ""));
         _next = 0;
     }
 
@@ -285,6 +304,12 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
     // True when they're there. Otherwise they walk, unless they're knocked out, fighting or doing something you asked for
     bool Reach(World world, Errand errand, Person who, Vector3 to, string? storage = null)
     {
+        if ((errand.Spent += StepTicks) > Longest || Planner.Flat(who.At, to) > TooFar)
+        {
+            if (Ours(who.Cold, errand)) PlayerOrders.Stop(world, who.Slot, who.Cold);
+            End(errand, false, "too far or too long");
+            return false;
+        }
         if (!Free(who.Cold))
         {
             Wait(errand);
@@ -373,6 +398,7 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
         if (!who.Inventory.Add(item))
         {
             undo();
+            _full.Add($"{item.Name.Trim()} ({who.Cold.Name})");
             return false;
         }
         Refresh(who.Cold);

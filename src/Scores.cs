@@ -120,7 +120,7 @@ sealed class Scores(PopulationData data)
             output *= p.Data.DamageOutputMult;
             attack += p.Data.CombatAttackBonus;
         }
-        return new Numbers(Parts.Length == 0 ? 0 : protect / Parts.Length, bolt > 0 ? bolt : (weapon is null ? Fists(cold, pieces.Sum(p => p.Data.UnarmedBonus)) : Damage(cold, weapon)) * output, attack + (weapon?.Stats.AttackMod ?? 0), most * least);
+        return new Numbers(Parts.Length == 0 ? 0 : protect / Parts.Length, bolt > 0 ? bolt : (weapon is null ? Fists(cold, pieces.Sum(p => p.Data.UnarmedBonus)) : Damage(cold, weapon) * Handling(cold, weapon)) * output, attack + (weapon?.Stats.AttackMod ?? 0), most * least);
     }
 
     // What they're best at. Someone who can't fight yet is a worker

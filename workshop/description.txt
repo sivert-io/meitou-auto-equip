@@ -1,7 +1,7 @@
 [h1]Outfitter[/h1]
 Gives everyone the best gear you own with one click, and tells you what to get next.
 
-[b]Needs [url=https://github.com/VlcekM/MeitouClient]Meitou[/url][/b], the open-source Kenshi client. Tested on Meitou TODO.
+[b]Needs [url=https://github.com/VlcekM/MeitouClient]Meitou[/url][/b], the open-source Kenshi client. Tested on Meitou 0.39.0 and 0.45.0.
 
 [hr][/hr]
 
@@ -17,21 +17,47 @@ Gives everyone the best gear you own with one click, and tells you what to get n
 
 [h2]Features[/h2]
 [list]
-[*][b]TODO what it does.[/b] TODO one or two short sentences.
+[*][b]One click for everyone.[/b] It looks through your storage and what everyone is wearing, and works out who should have what. Then they walk over, swap with each other and get the rest from your chests.
+[*][b]Good fighters come first.[/b] If two people want the same helmet, it goes where it helps the most.
+[*][b]Goes by grade.[/b] Two shoddy axes are the same axe. They won't cross the base to trade them.
+[*][b]Knows about fists and crossbows.[/b] Martial artists put their weapon away. People who shoot get the best crossbow and bolts for it.
+[*][b]Tells you what to get next.[/b] For each person, and only things shops sell or that you can learn to make.
 [/list]
 
 [hr][/hr]
 
 [h2]How to use it[/h2]
-[h3]1. TODO first step[/h3]
-TODO say where to click, with the button name in [b]bold[/b].
-[img]https://raw.githubusercontent.com/sivert-io/meitou-outfitter/main/images/TODO.png[/img]
+[h3]1. Open the window[/h3]
+Press [b]Z[/b], or click [b]Outfitter[/b] above the command dock in the bottom right. If you have Work Manager or Item Finder too, it's in the [b]Mods[/b] menu there.
+[img]https://raw.githubusercontent.com/sivert-io/meitou-outfitter/main/images/of_1_menu.jpg[/img]
+
+[h3]2. See what they'd get[/h3]
+Your people are on the left. Click one to see what they wear now. The green lines show what they'd get, and who or which chest it comes from. The numbers above show what it does to their armour, damage, attack and speed.
+[img]https://raw.githubusercontent.com/sivert-io/meitou-outfitter/main/images/of_2_plan.jpg[/img]
+
+[h3]3. Pick what matters most[/h3]
+[b]Auto[/b] goes by their best skills. If you'd rather have somebody in heavy armour, or quick on their feet, pick it yourself. [b]Leave[/b] means nobody touches their gear. Your choices are saved with the game.
+[img]https://raw.githubusercontent.com/sivert-io/meitou-outfitter/main/images/of_3_focus.jpg[/img]
+
+[h3]4. Click Outfit everyone[/h3]
+They drop what they're doing, get their gear and go back to work. What they don't need anymore goes into storage. Click [b]Stop[/b] if something comes up. Everyone keeps what they have on right then. [b]Only this one[/b] does the same for one person.
+[img]https://raw.githubusercontent.com/sivert-io/meitou-outfitter/main/images/of_4_running.jpg[/img]
+
+[h3]5. Find out what to get next[/h3]
+Under each piece is something better to look for. At the bottom is the one thing that would help that person the most. The tips are things shops sell or that you can learn to make.
+[img]https://raw.githubusercontent.com/sivert-io/meitou-outfitter/main/images/of_5_tips.jpg[/img]
 
 [hr][/hr]
 
 [h2]Good to know[/h2]
 [list]
-[*]TODO limits, and what to do before removing the mod.
+[*]Nobody walks across the map for a helmet. Only things near them count.
+[*]If you have my Alarm Bell mod, they stop as soon as the bell rings and go where it sends them.
+[*]When somebody has no room for something, like bolts, the message at the end tells you who.
+[*]It leaves locked items, backpacks and spare weapons on the hip alone.
+[*]It needs the Meitou interface, not the classic one.
+[*]It only saves what you picked for each person, so you can remove it whenever you like.
+[*]You can change the key in the game's controls.
 [/list]
 
 [hr][/hr]
@@ -39,7 +65,8 @@ TODO say where to click, with the button name in [b]bold[/b].
 [h2]Something not working?[/h2]
 [list]
 [*]Check that the mod is on in the launcher, and that you started with Play.
-[*]TODO the button or menu people won't find, and what it needs before it shows.
+[*]Z does nothing? Something else may already use that key. Look for [b]Outfitter[/b] above the command dock, or in the [b]Mods[/b] menu.
+[*]Is something in storage never picked? It may be too far away, behind a door they can't open, or no better than what they have.
 [*]Still stuck? Leave a comment with your Meitou version and what you see. A screenshot helps a lot. You can also [url=https://github.com/sivert-io/meitou-outfitter/issues]report it on GitHub[/url].
 [/list]
 

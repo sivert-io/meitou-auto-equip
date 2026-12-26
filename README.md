@@ -6,29 +6,21 @@ Gives everyone the best gear you own with one click, and tells you what to get n
 
 | | |
 |---|---|
-| **Tested on** | Meitou TODO |
+| **Tested on** | Meitou 0.39.0 and 0.45.0 |
 | **License** | [PolyForm Noncommercial 1.0.0](LICENSE.md) |
 
 An unofficial community mod for [Meitou](https://github.com/VlcekM/MeitouClient), the open-source Kenshi client. The Meitou team didn't make it and doesn't endorse it.
 
 ## Install
 
-1. [Subscribe on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=__WORKSHOP_ID__).
-2. Enable **Outfitter** in the Meitou launcher's mod list.
-3. Start with **Play** and load your save. **Continue** loads the mods the save was made with, so a newly enabled mod won't load.
-
-Steam keeps it up to date.
-
-<details>
-<summary><b>Install without Steam</b></summary>
+The Steam Workshop page isn't up yet, so for now you get it here.
 
 1. Download **Outfitter.zip** from the [latest release](https://github.com/sivert-io/meitou-outfitter/releases/latest).
 2. Unzip it into Kenshi's `mods` folder, so you get `Kenshi\mods\Outfitter\Outfitter.dll`. With Steam that's usually `C:\Program Files (x86)\Steam\steamapps\common\Kenshi\mods`.
-3. Enable it and start with **Play**, as above.
+3. Enable **Outfitter** in the Meitou launcher's mod list.
+4. Start with **Play** and load your save. **Continue** loads the mods the save was made with, so a newly enabled mod won't load.
 
 To update, close the game and unzip the new release over the old folder. The game locks the mod while it runs.
-
-</details>
 
 <details>
 <summary><b>Build from source</b></summary>
@@ -39,18 +31,41 @@ Needs the .NET 11 SDK. Run `.\build.ps1`. It builds the mod and copies it to Ken
 
 ## How to use it
 
-**1. TODO first step.** TODO say where to click.
+**1. Open the window.** Press **Z**, or click **Outfitter** above the command dock in the bottom right. If you have Work Manager or Item Finder too, it's in the **Mods** menu there.
 
-![TODO what the picture shows](images/TODO.png)
+![Outfitter in the Mods menu](images/of_1_menu.jpg)
+
+**2. See what they'd get.** Your people are on the left. Click one to see what they wear now. The green lines show what they'd get, and who or which chest it comes from. The numbers above show what it does to their armour, damage, attack and speed.
+
+![Kang gets a helmet from Rane and boots from storage](images/of_2_plan.jpg)
+
+**3. Pick what matters most.** **Auto** goes by their best skills. If you'd rather have somebody in heavy armour, or quick on their feet, pick it yourself. **Leave** means nobody touches their gear. Your choices are saved with the game.
+
+![Auto picked armour for Kang](images/of_3_focus.jpg)
+
+**4. Click Outfit everyone.** They drop what they're doing, get their gear and go back to work. What they don't need anymore goes into storage. Click **Stop** if something comes up. Everyone keeps what they have on right then. **Only this one** does the same for one person.
+
+![Pieces left to go](images/of_4_running.jpg)
+
+**5. Find out what to get next.** Under each piece is something better to look for. At the bottom is the one thing that would help that person the most. The tips are things shops sell or that you can learn to make.
+
+![Crab Armour would help Kang the most](images/of_5_tips.jpg)
 
 ## Good to know
 
-- TODO limits, and what to do before removing the mod.
+- Nobody walks across the map for a helmet. Only things near them count.
+- If you have my Alarm Bell mod, they stop as soon as the bell rings and go where it sends them.
+- When somebody has no room for something, like bolts, the message at the end tells you who.
+- It leaves locked items, backpacks and spare weapons on the hip alone.
+- It needs the Meitou interface, not the classic one.
+- It only saves what you picked for each person, so you can remove it whenever you like.
+- You can change the key in the game's controls.
 
 ## Something not working?
 
 - Check that the mod is on in the launcher, and that you started with **Play**.
-- TODO the button or menu people won't find, and what it needs before it shows.
+- Z does nothing? Something else may already use that key. Look for **Outfitter** above the command dock, or in the **Mods** menu.
+- Is something in storage never picked? It may be too far away, behind a door they can't open, or no better than what they have.
 - Still stuck? [Open an issue](https://github.com/sivert-io/meitou-outfitter/issues) with your Meitou version and what you see. A screenshot helps a lot.
 
 <details>
