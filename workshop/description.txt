@@ -86,5 +86,6 @@ Each mod works on its own. [url=https://steamcommunity.com/sharedfiles/filedetai
 
 [hr][/hr]
 
-Full guide and source: [url=https://github.com/sivert-io/meitou-outfitter]github.com/sivert-io/meitou-outfitter[/url]
+Guide with pictures and clips: [url=https://mods.sivert.io/outfitter]mods.sivert.io/outfitter[/url]
+Source: [url=https://github.com/sivert-io/meitou-outfitter]github.com/sivert-io/meitou-outfitter[/url]
 Unofficial. The Meitou team didn't make it and doesn't endorse it.

@@ -6,6 +6,7 @@ Gives everyone the best gear you own with one click, and tells you what to get n
 
 | | |
 |---|---|
+| **Website** | [mods.sivert.io/outfitter](https://mods.sivert.io/outfitter) |
 | **Tested on** | Meitou 0.39.0 and 0.45.0 |
 | **License** | [PolyForm Noncommercial 1.0.0](LICENSE.md) |
 
@@ -82,7 +83,7 @@ Needs the .NET 11 SDK. Run `.\build.ps1`. It builds the mod and copies it to Ken
 
 ## My other mods
 
-Each mod works on its own. [Get them all in one collection.](https://steamcommunity.com/sharedfiles/filedetails/?id=3861093187)
+Each mod works on its own. [Get them all in one collection.](https://steamcommunity.com/sharedfiles/filedetails/?id=3861093187) Or see them all at [mods.sivert.io](https://mods.sivert.io).
 
 [![Meitou Work Manager](https://raw.githubusercontent.com/sivert-io/meitou-work-manager/main/images/banner.jpg)](https://github.com/sivert-io/meitou-work-manager)
 
