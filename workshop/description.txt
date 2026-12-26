@@ -10,8 +10,9 @@ Gives everyone the best gear you own with one click, and tells you what to get n
 [*]Get [url=https://github.com/VlcekM/MeitouClient]Meitou[/url] if you don't have it. This mod does nothing in normal Kenshi.
 [*]Subscribe here.
 [*]Turn on [b]Outfitter[/b] in the Meitou launcher's mod list.
-[*]Start with [b]Play[/b] and load your save. Don't use Continue the first time: it loads the mods your save was made with, so this one won't be on.
+[*]Click [b]Main menu[/b] in the launcher and load your save from there. Don't use Continue the first time: it loads the mods your save was made with, so this one won't be on.
 [/olist]
+[img]https://raw.githubusercontent.com/sivert-io/meitou-outfitter/main/images/launcher.jpg[/img]
 
 [hr][/hr]
 
@@ -64,7 +65,7 @@ Under each piece is something better to look for. At the bottom is the one thing
 
 [h2]Something not working?[/h2]
 [list]
-[*]Check that the mod is on in the launcher, and that you started with Play.
+[*]Check that the mod is on in the launcher, and that you started with [b]Main menu[/b], not Continue.
 [*]Z does nothing? Something else may already use that key. Look for [b]Outfitter[/b] above the command dock, or in the [b]Mods[/b] menu.
 [*]Is something in storage never picked? It may be too far away, behind a door they can't open, or no better than what they have.
 [*]Still stuck? Leave a comment with your Meitou version and what you see. A screenshot helps a lot. You can also [url=https://github.com/sivert-io/meitou-outfitter/issues]report it on GitHub[/url].
