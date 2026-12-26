@@ -128,10 +128,11 @@ sealed class OutfitWindow(ModContext context)
         }
         y += 2 * (bh + g) + 8 * s;
 
-        float third = w / 3;
+        float quarter = w / 4;
         Number(c, x, y, "Armour", p.Now.Protection * 100, p.After.Protection * 100, "%");
-        Number(c, x + third, y, "Damage", p.Now.Damage, p.After.Damage, "");
-        Number(c, x + 2 * third, y, "Run speed", p.Now.Run * 100, p.After.Run * 100, "%");
+        Number(c, x + quarter, y, "Damage", p.Now.Damage, p.After.Damage, "");
+        Number(c, x + 2 * quarter, y, "Attack", p.Now.Attack, p.After.Attack, "", "+0;-0;0");
+        Number(c, x + 3 * quarter, y, "Speed", p.Now.Run * 100, p.After.Run * 100, "%");
         y += 26 * s;
 
         var well = new UiRect(x, y, w, r.Y + r.Height - y - (p.Tip.Length > 0 ? 28 * s : 0));
@@ -149,13 +150,13 @@ sealed class OutfitWindow(ModContext context)
         if (p.Tip.Length > 0) c.Text(Cut($"Get this next: {p.Tip}", w, s), x, r.Y + r.Height - 18 * s, 13, t.BrassLight);
     }
 
-    static void Number(IMeitouCanvas c, float x, float y, string name, float now, float after, string unit)
+    static void Number(IMeitouCanvas c, float x, float y, string name, float now, float after, string unit, string format = "0")
     {
         var t = c.Tokens;
         float s = c.Scale;
         c.Text(name, x, y, 12, t.GreyedBright);
         bool same = MathF.Round(now) == MathF.Round(after);
-        c.Text(same ? $"{now:0}{unit}" : $"{now:0}{unit} > {after:0}{unit}", x + (name.Length * 6.6f + 8) * s, y, 12, same ? t.Main : after > now ? t.Good : t.BadBright);
+        c.Text(same ? now.ToString(format) + unit : $"{now.ToString(format)}{unit} > {after.ToString(format)}{unit}", x + (name.Length * 7.2f + 8) * s, y, 12, same ? t.Main : after > now ? t.Good : t.BadBright);
     }
 
     // The scroll well takes the wheel and a drag on its right edge but draws no bar, so this draws one where the game takes the drag

@@ -50,7 +50,7 @@ sealed class GoCodec : ICommandCodec<GoCommand>
 // What the window shows, replaced whole. New: null when they already have the best. Tip: what to get next for this slot, "" for nothing
 sealed record SlotView(string Slot, string Now, string? New, string From, string Tip);
 
-sealed record Numbers(float Protection, float Damage, float Run);
+sealed record Numbers(float Protection, float Damage, float Attack, float Run);
 
 sealed record PersonView(ulong Id, string Name, Focus Picked, Focus Focus, IReadOnlyList<SlotView> Slots, Numbers Now, Numbers After, string Tip, string Doing)
 {

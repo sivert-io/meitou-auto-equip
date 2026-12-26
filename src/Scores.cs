@@ -107,7 +107,7 @@ sealed class Scores(PopulationData data)
             }
         }
         var all = pieces.ToArray();
-        float protect = 0, most = 1, least = 1, output = 1;
+        float protect = 0, most = 1, least = 1, output = 1, attack = 0;
         foreach (string part in Parts)
         {
             var (_, average, _, _) = ArmourStack.ForPart(all, part);
@@ -118,8 +118,9 @@ sealed class Scores(PopulationData data)
             most = MathF.Max(most, p.Athletics);
             least = MathF.Min(least, p.Athletics);
             output *= p.Data.DamageOutputMult;
+            attack += p.Data.CombatAttackBonus;
         }
-        return new Numbers(Parts.Length == 0 ? 0 : protect / Parts.Length, bolt > 0 ? bolt : (weapon is null ? Fists(cold, pieces.Sum(p => p.Data.UnarmedBonus)) : Damage(cold, weapon)) * output, most * least);
+        return new Numbers(Parts.Length == 0 ? 0 : protect / Parts.Length, bolt > 0 ? bolt : (weapon is null ? Fists(cold, pieces.Sum(p => p.Data.UnarmedBonus)) : Damage(cold, weapon)) * output, attack + (weapon?.Stats.AttackMod ?? 0), most * least);
     }
 
     // What they're best at. Someone who can't fight yet is a worker

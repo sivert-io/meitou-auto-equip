@@ -71,10 +71,13 @@ sealed class Planner(PopulationData data, Scores scores)
 
     float Score(Person p, string slot, ItemInstance item) => slot switch
     {
-        Weapon => scores.Weapon(item) is { } w ? scores.Weapon(p.Focus, p.Cold, w) : float.MinValue,
-        Crossbow => scores.Crossbow(p.Cold, item.Record, item.Level),
-        _ => scores.Armour(p.Focus, item.Record, item.Level),
+        Weapon => scores.Weapon(item.Record, item.CompanyId, item.MaterialId, Graded(item.Level) * 0.01f) is { } w ? scores.Weapon(p.Focus, p.Cold, w) : float.MinValue,
+        Crossbow => scores.Crossbow(p.Cold, item.Record, Graded(item.Level)),
+        _ => scores.Armour(p.Focus, item.Record, Graded(item.Level)),
     };
+
+    // Things are compared by the grade the game shows, or two people would trade axes that look exactly the same
+    static int Graded(int level) => level < 18 ? 5 : level < 38 ? 20 : level < 58 ? 40 : level < 78 ? 60 : level < 93 ? 80 : 95;
 
     IEnumerable<string> SlotsFor(Person p) => p.Focus switch
     {
