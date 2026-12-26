@@ -7,7 +7,7 @@ Gives everyone the best gear you own with one click, and tells you what to get n
 | | |
 |---|---|
 | **Website** | [mods.sivert.io/outfitter](https://mods.sivert.io/outfitter) |
-| **Tested on** | Meitou 0.39.0, 0.45.0 and 0.51.0 |
+| **Tested on** | Meitou 0.51.0 |
 | **License** | [PolyForm Noncommercial 1.0.0](LICENSE.md) |
 
 An unofficial community mod for [Meitou](https://github.com/VlcekM/MeitouClient), the open-source Kenshi client. The Meitou team didn't make it and doesn't endorse it.
