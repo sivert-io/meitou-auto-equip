@@ -1,7 +1,7 @@
 [h1]Outfitter[/h1]
 Gives everyone the best gear you own with one click, and tells you what to get next.
 
-[b]Needs [url=https://github.com/VlcekM/MeitouClient]Meitou[/url][/b], the open-source Kenshi client. Tested on Meitou 0.51.0.
+[b]Needs [url=https://github.com/VlcekM/MeitouClient]Meitou[/url][/b], the open-source Kenshi client. Tested on Meitou 0.52.0.
 
 [hr][/hr]
 
