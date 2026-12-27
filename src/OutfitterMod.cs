@@ -5,7 +5,7 @@ using Meitou.Simulation.Population;
 
 namespace Outfitter;
 
-// Outfitter: finds the best gear you own for each person, and has them swap with each other or fetch it from your storage
+// Auto Equip (called Outfitter before 0.2.0; ids and file names keep the old name so saves and mod lists keep working): finds the best gear you own for each person, and has them swap with each other or fetch it from your storage
 public sealed class OutfitterMod : IMod
 {
     public void Initialize(ModContext context)
@@ -17,6 +17,6 @@ public sealed class OutfitterMod : IMod
         var window = new OutfitWindow(context);
         window.Register();
         context.AddFrame(window.Frame);
-        context.AddKeyAction("open", "Open the outfitter", _ => window.Toggle(), Binding.Of(Key.Z));
+        context.AddKeyAction("open", "Open Auto Equip", _ => window.Toggle(), Binding.Of(Key.Z));
     }
 }

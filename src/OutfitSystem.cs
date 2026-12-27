@@ -74,7 +74,7 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
         if (_errands.Count > 0 && Alarm)
         {
             Stop(world);
-            world.PostAll($"Outfitter: stopped because the alarm bell rings. {_done} pieces of gear changed so far.");
+            world.PostAll($"Auto Equip: stopped because the alarm bell rings. {_done} pieces of gear changed so far.");
         }
         if (_errands.Count > 0 && world.Tick % StepTicks == 0) Work(world);
         if (Wanted && Environment.TickCount64 >= _next) Publish(world);
@@ -125,7 +125,7 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
         if (Plans() is not { } planner) return;
         if (Alarm)
         {
-            world.PostAll("Outfitter: not while the alarm bell rings.");
+            world.PostAll("Auto Equip: not while the alarm bell rings.");
             return;
         }
         if (_errands.Count > 0) Stop(world);
@@ -136,7 +136,7 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
         foreach (var change in planner.Plan(world, People(world)))
             if (who == 0 || change.Who.Lasting == who) _errands.Add(new Errand { Who = change.Who.Lasting, Slot = change.Slot, Item = change.Item?.Item });
         if (_errands.Count > 0) Work(world);
-        else world.PostAll("Outfitter: everyone already has the best you own.");
+        else world.PostAll("Auto Equip: everyone already has the best you own.");
     }
 
     // Whether my Alarm Bell mod is there and rings: people have a place to be then
@@ -194,7 +194,7 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
         string done = _done == 1 ? "1 piece of gear changed" : $"{_done} pieces of gear changed";
         int missed = _failed - _full.Count;
         string full = _full.Count == 0 ? "" : " No room for: " + string.Join(", ", _full) + ".";
-        world.PostAll($"Outfitter: done, {done}.{full}" + (missed > 0 ? $" {missed} couldn't be reached or didn't fit." : ""));
+        world.PostAll($"Auto Equip: done, {done}.{full}" + (missed > 0 ? $" {missed} couldn't be reached or didn't fit." : ""));
         _next = 0;
     }
 

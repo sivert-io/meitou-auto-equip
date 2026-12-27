@@ -18,10 +18,10 @@ sealed class OutfitWindow(ModContext context)
     {
         // OpenWindow finds the window under its plain name since Meitou 0.47, and under the long one before that. Only one of the two ever opens
         foreach (string name in new[] { Id, "mod:" + context.Id + ":" + Id })
-            context.MeitouUi.AddPanel(name, new MeitouPanelOptions("Outfitter", Width, Height), (_, canvas, rect) => DrawSafely(canvas, rect));
+            context.MeitouUi.AddPanel(name, new MeitouPanelOptions("Auto Equip", Width, Height), (_, canvas, rect) => DrawSafely(canvas, rect));
         ModMenu.Add(context, "outfit", 14, quick: false, (canvas, rect, _) =>
         {
-            bool pressed = canvas.Button("outfit-pill", rect, "Outfitter", selected: context.Interface.IsWindowOpen(Id), tooltip: "Give everyone the best gear you own");
+            bool pressed = canvas.Button("outfit-pill", rect, "Auto Equip", selected: context.Interface.IsWindowOpen(Id), tooltip: "Give everyone the best gear you own");
             if (pressed) Toggle();
             return pressed;
         });
@@ -35,8 +35,8 @@ sealed class OutfitWindow(ModContext context)
 
     // Only the classic interface can't show the window. Versions before 0.51 don't say which one is on
     string WhyNot() => typeof(MeitouUiApi).GetProperty("Active")?.GetValue(context.MeitouUi) is false
-        ? "Outfitter only works with the Meitou interface, not the classic one."
-        : "Outfitter can't open its window. Meitou's log.txt says why.";
+        ? "Auto Equip only works with the Meitou interface, not the classic one."
+        : "Auto Equip can't open its window. Meitou's log.txt says why.";
 
     public void Frame(ModFrame frame)
     {
@@ -104,7 +104,7 @@ sealed class OutfitWindow(ModContext context)
         }
         else
         {
-            if (c.Button("all", button, "Outfit everyone", selected: changes > 0, disabled: changes == 0, tooltip: "They swap with each other and fetch the rest from your storage")) Send(new GoCommand(0, true) { Tick = context.Tick });
+            if (c.Button("all", button, "Equip everyone", selected: changes > 0, disabled: changes == 0, tooltip: "They swap with each other and fetch the rest from your storage")) Send(new GoCommand(0, true) { Tick = context.Tick });
             c.Text(changes == 0 ? "Everyone already has the best you own" : changes == 1 ? "1 piece of gear to change" : $"{changes} pieces of gear to change", x + 202 * s, y + 8 * s, 12, changes == 0 ? t.GreyedBright : t.Main);
         }
         y += 40 * s;
