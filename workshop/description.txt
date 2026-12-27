@@ -1,18 +1,12 @@
 [h1]Outfitter[/h1]
-Gives everyone the best gear you own with one click, and tells you what to get next.
+You come home with a pile of loot. Now you have to open every chest, compare every helmet and dress everyone one by one.
+
+Outfitter does it for you. Click once, and your people put on the best armour and weapons you already own.
+[img]https://raw.githubusercontent.com/sivert-io/meitou-outfitter/main/images/of_2_plan.jpg[/img]
+
+It doesn't add new clothes or armour to the game. It uses what's in your storage and what your people are wearing.
 
 [b]Needs [url=https://github.com/VlcekM/MeitouClient]Meitou[/url][/b], the open-source Kenshi client. Tested on Meitou 0.52.0.
-
-[hr][/hr]
-
-[h2]Install[/h2]
-[olist]
-[*]Get [url=https://github.com/VlcekM/MeitouClient]Meitou[/url] if you don't have it. This mod does nothing in normal Kenshi.
-[*]Subscribe here.
-[*]Turn on [b]Outfitter[/b] in the Meitou launcher's mod list.
-[*]Click [b]Main menu[/b] in the launcher and load your save from there. Don't use Continue the first time: it loads the mods your save was made with, so this one won't be on.
-[/olist]
-[img]https://raw.githubusercontent.com/sivert-io/meitou-outfitter/main/images/launcher.jpg[/img]
 
 [hr][/hr]
 
@@ -33,8 +27,7 @@ Press [b]Z[/b], or click [b]Outfitter[/b] above the command dock in the bottom r
 [img]https://raw.githubusercontent.com/sivert-io/meitou-outfitter/main/images/of_1_menu.jpg[/img]
 
 [h3]2. See what they'd get[/h3]
-Your people are on the left. Click one to see what they wear now. The green lines show what they'd get, and who or which chest it comes from. The numbers above show what it does to their armour, damage, attack and speed.
-[img]https://raw.githubusercontent.com/sivert-io/meitou-outfitter/main/images/of_2_plan.jpg[/img]
+Your people are on the left. Click one to see what they wear now. The green lines show what they'd get, and who or which chest it comes from. The numbers above show what it does to their armour, damage, attack and speed. That's the picture at the top of this page.
 
 [h3]3. Pick what matters most[/h3]
 [b]Auto[/b] goes by their best skills. If you'd rather have somebody in heavy armour, or quick on their feet, pick it yourself. [b]Leave[/b] means nobody touches their gear. Your choices are saved with the game.
@@ -47,6 +40,17 @@ They drop what they're doing, get their gear and go back to work. What they don'
 [h3]5. Find out what to get next[/h3]
 Under each piece is something better to look for. At the bottom is the one thing that would help that person the most. The tips are things shops sell or that you can learn to make.
 [img]https://raw.githubusercontent.com/sivert-io/meitou-outfitter/main/images/of_5_tips.jpg[/img]
+
+[hr][/hr]
+
+[h2]Install[/h2]
+[olist]
+[*]Get [url=https://github.com/VlcekM/MeitouClient]Meitou[/url] if you don't have it. This mod does nothing in normal Kenshi.
+[*]Subscribe here.
+[*]Turn on [b]Outfitter[/b] in the Meitou launcher's mod list.
+[*]Click [b]Main menu[/b] in the launcher and load your save from there. Don't use Continue the first time: it loads the mods your save was made with, so this one won't be on.
+[/olist]
+[img]https://raw.githubusercontent.com/sivert-io/meitou-outfitter/main/images/launcher.jpg[/img]
 
 [hr][/hr]
 
