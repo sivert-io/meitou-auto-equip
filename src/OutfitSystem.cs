@@ -12,7 +12,7 @@ using Meitou.Simulation.Player;
 using Meitou.Simulation.Population;
 using Meitou.Simulation.Production;
 
-namespace Outfitter;
+namespace AutoEquip;
 
 // Makes the plan while the window is open, and sees the changes through once you say so. Only what everyone's gear should be best for is saved:
 // each swap happens in one go, so when you load a game in the middle of it nothing is missing

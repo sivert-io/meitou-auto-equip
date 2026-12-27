@@ -7,7 +7,7 @@ using Meitou.Simulation.Combat;
 using Meitou.Simulation.Items;
 using Meitou.Simulation.Population;
 
-namespace Outfitter;
+namespace AutoEquip;
 
 // How good a piece of gear is for someone, from the game's own armour and damage formulas
 sealed class Scores(PopulationData data)

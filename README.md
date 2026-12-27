@@ -15,18 +15,20 @@ An unofficial community mod for [Meitou](https://github.com/VlcekM/MeitouClient)
 ## Install
 
 1. [Subscribe on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3863589554).
-2. Enable **Outfitter** in the Meitou launcher's mod list. That's this mod: the list still shows its old name, so nobody had to turn it on again.
+2. Enable **AutoEquip** in the Meitou launcher's mod list.
 3. Click **Main menu** in the launcher and load your save from there. Don't use **Continue** the first time. It loads the mods your save was made with, so this one won't be on.
 
 ![Main menu in the Meitou launcher, next to Continue](images/launcher.jpg)
 
 Steam keeps it up to date.
 
+**Had it when it was called Outfitter?** Turn on **AutoEquip** once and start with **Main menu**. What you picked for each person is still there. If you installed it without Steam, delete the old `mods\Outfitter` folder first.
+
 <details>
 <summary><b>Install without Steam</b></summary>
 
-1. Download **Outfitter.zip** from the [latest release](https://github.com/sivert-io/meitou-auto-equip/releases/latest).
-2. Unzip it into Kenshi's `mods` folder, so you get `Kenshi\mods\Outfitter\Outfitter.dll`. With Steam that's usually `C:\Program Files (x86)\Steam\steamapps\common\Kenshi\mods`.
+1. Download **AutoEquip.zip** from the [latest release](https://github.com/sivert-io/meitou-auto-equip/releases/latest).
+2. Unzip it into Kenshi's `mods` folder, so you get `Kenshi\mods\AutoEquip\AutoEquip.dll`. With Steam that's usually `C:\Program Files (x86)\Steam\steamapps\common\Kenshi\mods`.
 3. Enable it and start with **Main menu**, as above.
 
 To update, close the game and unzip the new release over the old folder. The game locks the mod while it runs.
@@ -36,7 +38,7 @@ To update, close the game and unzip the new release over the old folder. The gam
 <details>
 <summary><b>Build from source</b></summary>
 
-Needs the .NET 11 SDK. Run `.\build.ps1`. It builds the mod and copies it to Kenshi's `mods\Outfitter`. Set `KENSHI_PATH` or pass `-KenshiPath` if Kenshi isn't in Steam's default folder.
+Needs the .NET 11 SDK. Run `.\build.ps1`. It builds the mod and copies it to Kenshi's `mods\AutoEquip`. Set `KENSHI_PATH` or pass `-KenshiPath` if Kenshi isn't in Steam's default folder.
 
 </details>
 

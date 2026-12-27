@@ -1,7 +1,7 @@
 using Meitou.Simulation;
 using Meitou.Simulation.Network;
 
-namespace Outfitter;
+namespace AutoEquip;
 
 // What someone's gear should be best for. Auto: decided by their skills. Leave: their gear is never touched
 public enum Focus : byte { Auto, Protection, Damage, Fists, Crossbow, Stealth, Speed, Leave }

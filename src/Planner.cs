@@ -8,7 +8,7 @@ using Meitou.Simulation.Items;
 using Meitou.Simulation.Population;
 using Meitou.Simulation.Production;
 
-namespace Outfitter;
+namespace AutoEquip;
 
 sealed record Person(int Slot, CharacterId Id, CharacterCold Cold, Inventory Inventory, ulong Lasting, Vector3 At, Focus Picked, Focus Focus, float Level);
 

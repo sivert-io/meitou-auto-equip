@@ -3,10 +3,11 @@ using Meitou.Modding;
 using Meitou.Simulation;
 using Meitou.Simulation.Population;
 
-namespace Outfitter;
+namespace AutoEquip;
 
-// Auto Equip (called Outfitter before 0.2.0; ids and file names keep the old name so saves and mod lists keep working): finds the best gear you own for each person, and has them swap with each other or fetch it from your storage
-public sealed class OutfitterMod : IMod
+// Auto Equip: finds the best gear you own for each person, and has them swap with each other or fetch it from your storage
+// It was called Outfitter before 0.2.0. The mod id and the names below stay the same, so saves keep what people picked
+public sealed class AutoEquipMod : IMod
 {
     public void Initialize(ModContext context)
     {

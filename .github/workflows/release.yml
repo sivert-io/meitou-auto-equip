@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 env:
-  MOD: Outfitter
+  MOD: AutoEquip
 
 jobs:
   build:

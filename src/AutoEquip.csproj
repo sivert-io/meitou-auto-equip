@@ -4,9 +4,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <DebugType>none</DebugType>
-    <AssemblyName>Outfitter</AssemblyName>
+    <AssemblyName>AutoEquip</AssemblyName>
     <MeitouPublicized>true</MeitouPublicized>
-    <RootNamespace>Outfitter</RootNamespace>
+    <RootNamespace>AutoEquip</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <!-- Match the installed game's version -->

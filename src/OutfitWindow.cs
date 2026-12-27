@@ -2,7 +2,7 @@ using Meitou.Data.Ui;
 using Meitou.Modding;
 using Meitou.Simulation;
 
-namespace Outfitter;
+namespace AutoEquip;
 
 // People on the left, the chosen one's gear on the right: what they wear, what they'd get and where it is, and what to look for next
 sealed class OutfitWindow(ModContext context)
