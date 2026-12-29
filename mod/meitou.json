@@ -1,6 +1,6 @@
 {
   "id": "sivert.outfitter",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "apiVersion": 9,
   "gameVersion": ">=0.39.0",
   "assemblies": ["AutoEquip.dll"],

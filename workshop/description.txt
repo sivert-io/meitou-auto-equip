@@ -34,7 +34,7 @@ Your people are on the left. Click one to see what they wear now. The green line
 [img]https://raw.githubusercontent.com/sivert-io/meitou-auto-equip/main/images/of_3_focus.jpg[/img]
 
 [h3]4. Click Equip everyone[/h3]
-They drop what they're doing, get their gear and go back to work. What they don't need anymore goes into storage. Click [b]Stop[/b] if something comes up. Everyone keeps what they have on right then. [b]Only this one[/b] does the same for one person.
+They drop what they're doing, get their gear and go back to work. What they don't need anymore goes into storage. Click [b]Stop[/b] if something comes up. Everyone keeps what they have on right then. [b]Equip this one[/b] does the same for one person.
 [img]https://raw.githubusercontent.com/sivert-io/meitou-auto-equip/main/images/of_4_running.jpg[/img]
 
 [h3]5. Find out what to get next[/h3]

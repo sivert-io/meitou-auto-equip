@@ -56,7 +56,7 @@ Needs the .NET 11 SDK. Run `.\build.ps1`. It builds the mod and copies it to Ken
 
 ![Auto picked armour for Kang](images/of_3_focus.jpg)
 
-**4. Click Equip everyone.** They drop what they're doing, get their gear and go back to work. What they don't need anymore goes into storage. Click **Stop** if something comes up. Everyone keeps what they have on right then. **Only this one** does the same for one person.
+**4. Click Equip everyone.** They drop what they're doing, get their gear and go back to work. What they don't need anymore goes into storage. Click **Stop** if something comes up. Everyone keeps what they have on right then. **Equip this one** does the same for one person.
 
 ![Pieces left to go](images/of_4_running.jpg)
 
