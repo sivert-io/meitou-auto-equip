@@ -84,10 +84,12 @@ sealed class OutfitWindow(ModContext context)
         c.Text("If it keeps happening, send me Meitou's log.txt.", r.X + 10 * s, r.Y + 50 * s, 12, c.Tokens.GreyedBright);
     }
 
+    int _most;      // how much there was to do when it started, for the progress bar
+
     void Draw(IMeitouCanvas c, UiRect r)
     {
         var view = OutfitSystem.Published;
-        float s = c.Scale, pad = 10 * s, x = r.X + pad, y = r.Y + pad * 0.5f, w = r.Width - 2 * pad, bottom = r.Y + r.Height - pad;
+        float s = c.Scale, pad = 12 * s, x = r.X + pad, y = r.Y + pad * 0.7f, w = r.Width - 2 * pad, foot = r.Y + r.Height - 44 * s, bottom = foot - 10 * s;
         var t = c.Tokens;
         if (view.People.Count == 0)
         {
@@ -96,20 +98,22 @@ sealed class OutfitWindow(ModContext context)
         }
 
         int changes = view.People.Sum(p => p.Changes);
-        var button = new UiRect(x, y, 190 * s, 30 * s);
+        _most = view.Left > 0 ? Math.Max(_most, view.Left) : 0;
+        c.Rule(x, foot, w, soft: true);
+        float ty = foot + 18 * s;
         if (view.Left > 0)
         {
-            if (c.Button("stop", button, "Stop", danger: true, tooltip: "Everyone keeps what they have on now")) Send(new GoCommand(0, false) { Tick = context.Tick });
-            c.Text($"{view.Left} left to do", x + 202 * s, y + 8 * s, 12, t.Main);
+            float wide = c.Text($"{view.Left} of {_most} left to do", x, ty, 13, t.Main);
+            c.ProgressBar("progress", new UiRect(x + wide + 16 * s, ty + 3 * s, w - wide - 142 * s, 9 * s), 1 - (float)view.Left / _most);
+            if (c.Button("stop", new UiRect(x + w - 110 * s, foot + 9 * s, 110 * s, 32 * s), "Stop", danger: true, tooltip: "Everyone keeps what they have on now")) Send(new GoCommand(0, false) { Tick = context.Tick });
         }
         else
         {
-            if (c.Button("all", button, "Equip everyone", selected: changes > 0, disabled: changes == 0, tooltip: "They swap with each other and fetch the rest from your storage")) Send(new GoCommand(0, true) { Tick = context.Tick });
-            c.Text(changes == 0 ? "Everyone already has the best you own" : changes == 1 ? "1 piece of gear to change" : $"{changes} pieces of gear to change", x + 202 * s, y + 8 * s, 12, changes == 0 ? t.GreyedBright : t.Main);
+            c.Text(changes == 0 ? "Everyone already has the best you own." : changes == 1 ? "1 piece of gear to change." : $"{changes} pieces of gear to change.", x, ty, 13, changes == 0 ? t.GreyedBright : t.Main);
+            if (c.PaperButton("all", new UiRect(x + w - 160 * s, foot + 9 * s, 160 * s, 32 * s), "Equip everyone", disabled: changes == 0, tooltip: "They swap with each other and fetch the rest from your storage")) Send(new GoCommand(0, true) { Tick = context.Tick });
         }
-        y += 40 * s;
 
-        float leftW = w * 0.34f, gap = 10 * s;
+        float leftW = w * 0.34f, gap = 16 * s;
         People(c, view, new UiRect(x, y, leftW, bottom - y));
         var person = view.People.FirstOrDefault(p => p.Id == _chosen) ?? view.People[0];
         _chosen = person.Id;
@@ -118,26 +122,18 @@ sealed class OutfitWindow(ModContext context)
 
     void People(IMeitouCanvas c, OutfitView view, UiRect r)
     {
-        float s = c.Scale, rowH = 40 * s, gap = 4 * s;
+        float s = c.Scale;
         var t = c.Tokens;
-        float content = view.People.Count * (rowH + gap) + gap, offset = c.BeginScrollWell("people", r, content);
-        try
+        Look.List(c, "people", r, view.People.Count, 40 * s, (i, row) =>
         {
-            for (int i = 0; i < view.People.Count; i++)
-            {
-                var p = view.People[i];
-                var row = new UiRect(r.X + 5 * s, r.Y + gap + i * (rowH + gap) - offset, r.Width - 20 * s, rowH);
-                if (row.Y < r.Y - 1 || row.Y + rowH > r.Y + r.Height + 1) continue;     // the game's buttons ignore the well's clip, so only whole rows
-                bool on = p.Id == _chosen;
-                if (c.Button("person" + i, row, "", selected: on)) _chosen = p.Id;
-                c.Text(Cut(p.Name, row.Width - 90 * s, s), row.X + 8 * s, row.Y + 5 * s, 13, on ? t.SelectedInk : t.Main);
-                string right = p.Changes == 0 ? "" : p.Changes == 1 ? "1 change" : $"{p.Changes} changes";
-                c.Text(right, row.X + row.Width - right.Length * 6.2f * s - 8 * s, row.Y + 6 * s, 11, on ? t.SelectedInk : t.BrassLight);
-                c.Text(Cut(p.Doing.Length > 0 ? p.Doing : Names.Of(p.Focus), row.Width - 16 * s, s), row.X + 8 * s, row.Y + 22 * s, 11, on ? t.SelectedInk : t.GreyedBright);
-            }
-        }
-        finally { c.EndScrollWell(); }
-        ScrollBar(c, r, content, offset);
+            var p = view.People[i];
+            bool on = p.Id == _chosen;
+            if (Look.Row(c, "person" + i, row, on)) _chosen = p.Id;
+            float top = row.Y + (row.Height - 32 * s) / 2, wide = 0;
+            if (p.Changes > 0) wide = Look.Right(c, p.Changes == 1 ? "1 change" : $"{p.Changes} changes", row.X + row.Width - 10 * s, top + 2 * s, 11, t.BrassLight);
+            c.Text(Look.Fit(c, p.Name, row.Width - wide - 30 * s, 13), row.X + 10 * s, top, 13, on ? t.PaperLight : t.Main);
+            c.Text(Look.Fit(c, p.Doing.Length > 0 ? p.Doing : Names.Of(p.Focus), row.Width - 20 * s, 11), row.X + 10 * s, top + 18 * s, 11, t.GreyedBright);
+        });
     }
 
     void Detail(IMeitouCanvas c, OutfitView view, PersonView p, UiRect r)
@@ -145,20 +141,20 @@ sealed class OutfitWindow(ModContext context)
         float s = c.Scale, x = r.X, y = r.Y, w = r.Width;
         var t = c.Tokens;
         c.Text(p.Name, x, y, 16, t.BrassLight);
-        if (view.Left == 0 && c.Button("one", new UiRect(x + w - 150 * s, y - 2 * s, 150 * s, 26 * s), "Only this one", disabled: p.Changes == 0, tooltip: $"Get gear for {p.Name} and leave everyone else as they are. If it's somebody else's, that person gets the old piece"))
+        if (view.Left == 0 && c.Button("one", new UiRect(x + w - 150 * s, y - 2 * s, 150 * s, 26 * s), "Equip this one", disabled: p.Changes == 0, tooltip: $"Get gear for {p.Name} and leave everyone else as they are. If it's somebody else's, that person gets the old piece"))
             Send(new GoCommand(p.Id, true) { Tick = context.Tick });
-        y += 30 * s;
+        y += 34 * s;
 
         c.Text(p.Picked == Focus.Auto ? $"What matters most (auto picked {Names.Of(p.Focus).ToLowerInvariant()})" : "What matters most", x, y, 11, t.BrassLight, true);
         y += 18 * s;
-        float g = 4 * s, bw = (w - 3 * g) / 4, bh = 25 * s;
+        float g = 5 * s, bw = (w - 3 * g) / 4, bh = 25 * s;
         for (int i = 0; i < Names.All.Length; i++)
         {
             var (focus, name, tooltip) = Names.All[i];
-            if (c.Button("focus" + i, new UiRect(x + i % 4 * (bw + g), y + i / 4 * (bh + g), bw, bh), name, selected: p.Picked == focus, tooltip: tooltip) && p.Picked != focus)
+            if (Look.Option(c, "focus" + i, new UiRect(x + i % 4 * (bw + g), y + i / 4 * (bh + g), bw, bh), name, p.Picked == focus, tooltip) && p.Picked != focus)
                 Send(new FocusCommand(p.Id, focus) { Tick = context.Tick });
         }
-        y += 2 * (bh + g) + 8 * s;
+        y += 2 * (bh + g) + 12 * s;
 
         float quarter = w / 4;
         Number(c, x, y, "Armour", p.Now.Protection * 100, p.After.Protection * 100, "%");
@@ -173,13 +169,14 @@ sealed class OutfitWindow(ModContext context)
         for (int i = 0; i < p.Slots.Count; i++)
         {
             var slot = p.Slots[i];
-            float top = y + i * row + 5 * s;
+            float top = y + i * row + 7 * s;
+            if (i > 0) c.Rule(name0, y + i * row, w - 20 * s, soft: true);
             c.Text(slot.Slot, name0, top, 12, t.BrassLight);
-            c.Text(Cut(slot.Now, room, s), text, top, 12, slot.New is null ? t.Main : t.GreyedBright);
-            if (slot.New is not null) c.Text(Cut((slot.New == "nothing" ? "Put away, fists are better" : $"Gets {slot.New}") + (slot.From.Length > 0 ? $" from {slot.From}" : ""), room, s), text, top + 16 * s, 12, t.Good);
-            if (slot.Tip.Length > 0) c.Text(Cut($"Look for {slot.Tip}", room, s), text, top + (slot.New is null ? 16 : 32) * s, 11, t.GreyedBright);
+            c.Text(Look.Fit(c, slot.Now, room, 12), text, top, 12, slot.New is null ? t.Main : t.GreyedBright);
+            if (slot.New is not null) c.Text(Look.Fit(c, (slot.New == "nothing" ? "Put away, fists are better" : $"Gets {slot.New}") + (slot.From.Length > 0 ? $" from {slot.From}" : ""), room, 12), text, top + 16 * s, 12, t.Good);
+            if (slot.Tip.Length > 0) c.Text(Look.Fit(c, $"Look for {slot.Tip}", room, 12), text, top + (slot.New is null ? 16 : 32) * s, 11, t.GreyedBright);
         }
-        if (p.Tip.Length > 0) c.Text(Cut($"Get this next: {p.Tip}", w, s), x, r.Y + r.Height - 18 * s, 13, t.BrassLight);
+        if (p.Tip.Length > 0) c.Text(Look.Fit(c, $"Get this next: {p.Tip}", w, 13), x, r.Y + r.Height - 18 * s, 13, t.BrassLight);
     }
 
     static void Number(IMeitouCanvas c, float x, float y, string name, float now, float after, string unit, string format = "0")
@@ -188,23 +185,7 @@ sealed class OutfitWindow(ModContext context)
         float s = c.Scale;
         c.Text(name, x, y, 12, t.GreyedBright);
         bool same = MathF.Round(now) == MathF.Round(after);
-        c.Text(same ? now.ToString(format) + unit : $"{now.ToString(format)}{unit} > {after.ToString(format)}{unit}", x + (name.Length * 7.2f + 8) * s, y, 12, same ? t.Main : after > now ? t.Good : t.BadBright);
+        c.Text(same ? now.ToString(format) + unit : $"{now.ToString(format)}{unit} > {after.ToString(format)}{unit}", x + Look.Measure(c, name, 12) + 7 * s, y, 12, same ? t.Main : after > now ? t.Good : t.BadBright);
     }
 
-    // The scroll well takes the wheel and a drag on its right edge but draws no bar, so this draws one where the game takes the drag
-    static void ScrollBar(IMeitouCanvas c, UiRect well, float content, float offset)
-    {
-        float most = content - well.Height;
-        if (most <= 1) return;
-        float s = c.Scale, track = MathF.Max(16, well.Height - 8), thumb = Math.Clamp(track * well.Height / content, MathF.Min(track, 20), track);
-        float x = well.X + well.Width - 9 * s;
-        c.Well(new UiRect(x, well.Y + 4, 6 * s, track), 3 * s);
-        c.PaperCard(new UiRect(x, well.Y + 4 + offset / most * (track - thumb), 6 * s, thumb), 3 * s);
-    }
-
-    static string Cut(string text, float width, float scale)
-    {
-        int most = Math.Max(4, (int)(width / (6.2f * scale)));
-        return text.Length <= most ? text : text[..(most - 3)].TrimEnd() + "...";
-    }
 }

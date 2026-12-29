@@ -11,6 +11,7 @@ public sealed class AutoEquipMod : IMod
 {
     public void Initialize(ModContext context)
     {
+        Look.Warm();
         context.RegisterCommand("outfitter.refresh", new RefreshCodec());
         context.RegisterCommand("outfitter.focus", new FocusCodec());
         context.RegisterCommand("outfitter.go", new GoCodec());
