@@ -99,6 +99,9 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
         if (ours && Wanted) Publish(world);
     }
 
+    // Squads that run themselves, like the townspeople in the Fiefdom mod, get their orders from whoever runs them
+    static bool Led(World world, CharacterCold cold) => world.Squads.Find(cold.SquadId) is not { Independent: true };
+
     List<Person> People(World world)
     {
         var people = new List<Person>();
@@ -106,7 +109,7 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
         for (int slot = 0; slot < table.HighWater; slot++)
         {
             if (table.Cold(slot) is not { IsPlayer: true, DiedTick: < 0, IsImprisoned: false, Inventory: { } inventory } cold || cold.Faction != world.Player.Faction) continue;
-            if (SquadRegistry.IsAnimal(cold) || cold.SlaveState != 0) continue;
+            if (SquadRegistry.IsAnimal(cold) || cold.SlaveState != 0 || !Led(world, cold)) continue;
             var id = table.IdOf(slot);
             ulong lasting = world.LastingIds.GetOrGive(id).Value;
             var picked = _picked.GetValueOrDefault(lasting);
