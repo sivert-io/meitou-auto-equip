@@ -73,6 +73,7 @@ Needs the .NET 11 SDK. Run `.\build.ps1`. It builds the mod and copies it to Ken
 - It needs the Meitou interface, not the classic one.
 - It only saves what you picked for each person, so you can remove it whenever you like.
 - You can change the key in the game's controls.
+- Works with the Fiefdom mod. Townspeople keep the gear they have.
 
 ## Something not working?
 

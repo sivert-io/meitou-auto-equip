@@ -1,91 +1,52 @@
 [h1]Auto Equip[/h1]
 You come home with a pile of loot. Now you have to open every chest, compare every helmet and dress everyone one by one.
 
-Auto Equip does it for you. Click once, and your people put on the best armour and weapons you already own.
-[img]https://raw.githubusercontent.com/sivert-io/meitou-auto-equip/main/images/of_2_plan.jpg[/img]
-
-It doesn't add new clothes or armour to the game. It uses what's in your storage and what your people are wearing. Nothing happens until you click.
+Auto Equip does it for you. Click once, and your people put on the best armour and weapons you already own. Nothing happens until you click.
 
 [b]Needs [url=https://github.com/VlcekM/MeitouClient]Meitou[/url][/b], the open-source Kenshi client. Tested on Meitou 0.59.2.
 
+[img]https://raw.githubusercontent.com/sivert-io/meitou-auto-equip/main/images/of_2_plan.jpg[/img]
+
+[b]For more details, pictures and help, visit [url=https://mods.sivert.io/auto-equip]mods.sivert.io/auto-equip[/url][/b]
+
 [hr][/hr]
 
-[h2]Features[/h2]
+[h2]What it does[/h2]
 [list]
-[*][b]One click for everyone.[/b] It looks through your storage and what everyone is wearing, and works out who should have what. Then they walk over, swap with each other and get the rest from your chests.
 [*][b]Good fighters come first.[/b] If two people want the same helmet, it goes where it helps the most.
-[*][b]Goes by grade.[/b] Two shoddy axes are the same axe. They won't cross the base to trade them.
 [*][b]Knows about fists and crossbows.[/b] Martial artists put their weapon away. People who shoot get the best crossbow and bolts for it.
-[*][b]Tells you what to get next.[/b] For each person, and only things shops sell or that you can learn to make.
+[*][b]You see it first.[/b] The window shows what each person would get, and what it does for them.
+[*][b]Tells you what to get next.[/b] Only things shops sell or that you can learn to make.
 [/list]
 
+[h2]How to start[/h2]
+Press [b]Z[/b], or click [b]Auto Equip[/b] above the command dock in the bottom right. With more of my mods it's in the [b]Mods[/b] menu there. Then click [b]Equip everyone[/b].
+
+It needs the Meitou interface, not the classic one.
+
 [hr][/hr]
 
-[h2]How to use it[/h2]
-[h3]1. Open the window[/h3]
-Press [b]Z[/b], or click [b]Auto Equip[/b] above the command dock in the bottom right. If you have Work Manager or Item Finder too, it's in the [b]Mods[/b] menu there.
-[img]https://raw.githubusercontent.com/sivert-io/meitou-auto-equip/main/images/of_1_menu.jpg[/img]
-
-[h3]2. See what they'd get[/h3]
-Your people are on the left. Click one to see what they wear now. The green lines show what they'd get, and who or which chest it comes from. The numbers above show what it does to their armour, damage, attack and speed. That's the picture at the top of this page.
-
-[h3]3. Pick what matters most[/h3]
-[b]Auto[/b] goes by their best skills. If you'd rather have somebody in heavy armour, or quick on their feet, pick it yourself. [b]Leave[/b] means nobody touches their gear. Your choices are saved with the game.
-[img]https://raw.githubusercontent.com/sivert-io/meitou-auto-equip/main/images/of_3_focus.jpg[/img]
-
-[h3]4. Click Equip everyone[/h3]
-They drop what they're doing, get their gear and go back to work. What they don't need anymore goes into storage. Click [b]Stop[/b] if something comes up. Everyone keeps what they have on right then. [b]Equip this one[/b] does the same for one person.
-[img]https://raw.githubusercontent.com/sivert-io/meitou-auto-equip/main/images/of_4_running.jpg[/img]
-
-[h3]5. Find out what to get next[/h3]
-Under each piece is something better to look for. At the bottom is the one thing that would help that person the most. The tips are things shops sell or that you can learn to make.
-[img]https://raw.githubusercontent.com/sivert-io/meitou-auto-equip/main/images/of_5_tips.jpg[/img]
+[h2]Works with[/h2]
+[list]
+[*][b]My other mods:[/b] all twelve work together. Each one works on its own too.
+[*][b]Fiefdom:[/b] townspeople keep the gear they have. Your own people can still take gear from your town stock.
+[*][b]Meitou Alarm Bell:[/b] everyone stops as soon as the bell rings.
+[/list]
+Tested with Fiefdom 1.1.1. Does something clash with another mod? Tell me in a comment, and I'll look at it.
 
 [hr][/hr]
 
 [h2]Install[/h2]
 [olist]
 [*]Get [url=https://github.com/VlcekM/MeitouClient]Meitou[/url] if you don't have it. This mod does nothing in normal Kenshi.
-[*]Subscribe here.
-[*]Turn on [b]AutoEquip[/b] in the Meitou launcher's mod list.
-[*]Click [b]Main menu[/b] in the launcher and load your save from there. Don't use Continue the first time: it loads the mods your save was made with, so this one won't be on.
+[*]Subscribe here, and turn on [b]AutoEquip[/b] in the Meitou launcher's mod list.
+[*]Click [b]Main menu[/b] in the launcher and load your save from there. Don't use Continue the first time, or the mod won't be on.
 [/olist]
-[img]https://raw.githubusercontent.com/sivert-io/meitou-auto-equip/main/images/launcher.jpg[/img]
 
-[b]Had it when it was called Outfitter?[/b] Turn on [b]AutoEquip[/b] once and start with [b]Main menu[/b]. What you picked for each person is still there.
-
-[hr][/hr]
-
-[h2]Good to know[/h2]
-[list]
-[*]Nobody walks across the map for a helmet. Only things near them count.
-[*]If you have my Alarm Bell mod, they stop as soon as the bell rings and go where it sends them.
-[*]When somebody has no room for something, like bolts, the message at the end tells you who.
-[*]It leaves locked items, backpacks and spare weapons on the hip alone.
-[*]It needs the Meitou interface, not the classic one.
-[*]It only saves what you picked for each person, so you can remove it whenever you like.
-[*]You can change the key in the game's controls.
-[/list]
+Still not working? Look at [url=https://mods.sivert.io/auto-equip]the mod's page[/url], or leave a comment with your Meitou version and what you see.
 
 [hr][/hr]
-
-[h2]Something not working?[/h2]
-[list]
-[*]Check that the mod is on in the launcher, and that you started with [b]Main menu[/b], not Continue.
-[*]Z does nothing? Something else may already use that key. Look for [b]Auto Equip[/b] above the command dock, or in the [b]Mods[/b] menu.
-[*]Is something in storage never picked? It may be too far away, behind a door they can't open, or no better than what they have.
-[*]Still stuck? Leave a comment with your Meitou version and what you see. A screenshot helps a lot. You can also [url=https://github.com/sivert-io/meitou-auto-equip/issues]report it on GitHub[/url].
-[/list]
-
-[hr][/hr]
-
-[h2]My other mods[/h2]
-Each mod works on its own. [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3861093187]See them all in one collection.[/url]
 
 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3861093187][img]https://raw.githubusercontent.com/sivert-io/meitou-work-manager/main/images/collection.jpg[/img][/url]
-
-[hr][/hr]
-
-Guide with pictures and clips: [url=https://mods.sivert.io/auto-equip]mods.sivert.io/auto-equip[/url]
-Source: [url=https://github.com/sivert-io/meitou-auto-equip]github.com/sivert-io/meitou-auto-equip[/url]
+[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3861093187]All my mods in one collection[/url] - [url=https://github.com/sivert-io/meitou-auto-equip]Source code[/url]
 Unofficial. The Meitou team didn't make it and doesn't endorse it.
