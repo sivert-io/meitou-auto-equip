@@ -7,6 +7,7 @@ Auto Equip does it for you. Click once, and your people put on the best armour a
 
 [img]https://raw.githubusercontent.com/sivert-io/meitou-auto-equip/main/images/of_2_plan.jpg[/img]
 
+[url=https://mods.sivert.io/auto-equip][img]https://raw.githubusercontent.com/sivert-io/meitou-work-manager/main/images/guide.jpg[/img][/url]
 [b]For more details, pictures and help, visit [url=https://mods.sivert.io/auto-equip]mods.sivert.io/auto-equip[/url][/b]
 
 [hr][/hr]
