@@ -16,7 +16,7 @@ namespace AutoEquip;
 
 // Makes the plan while the window is open, and sees the changes through once you say so. Only what everyone's gear should be best for is saved:
 // each swap happens in one go, so when you load a game in the middle of it nothing is missing
-sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSystem, IModSaveData, IWorldReady, IPausedCommandHandler
+sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSystem, IModSaveData, IWorldReady, IPausedCommandHandler, ISnapshotSource
 {
     const long PlanEveryMs = 2000;      // real time, so game speed doesn't make it work harder
     const int StepTicks = 10;
@@ -54,6 +54,11 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
     Scores? _scores;
     Planner? _planner;
 
+    object? ISnapshotSource.Publish(World world) => Coop<OutfitView>.Send(Published);
+
+    // On a player's side of a shared game
+    internal static void Receive(WorldSnapshot snapshot) => Coop<OutfitView>.Receive(snapshot, got => Published = got);
+
     public void Ready(World world, bool fromSave)
     {
         _errands.Clear();
@@ -77,7 +82,11 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
             world.PostAll($"Auto Equip: stopped because the alarm bell rings. {_done} pieces of gear changed so far.");
         }
         if (_errands.Count > 0 && world.Tick % StepTicks == 0) Work(world);
-        if (Wanted && Environment.TickCount64 >= _next) Publish(world);
+        if (Wanted || Coop.Asked)
+        {
+            if (Environment.TickCount64 >= _next) Publish(world);
+        }
+        else if (Coop.Server(world) && Published.People.Count > 0) Published = OutfitView.Empty;     // nobody has the window open
     }
 
     public void Inputs(World world, IReadOnlyList<SimCommand> commands)
@@ -91,12 +100,15 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
                 case FocusCommand focus: _picked[focus.Who] = focus.Focus; break;
                 case GoCommand { On: true } go: Start(world, go.Who); break;
                 case GoCommand: Stop(world); break;
-                case RefreshCommand: break;
+                case RefreshCommand:
+                    Coop.Ask(world);
+                    if (!Wanted && Environment.TickCount64 < _next) continue;     // several players can ask at once
+                    break;
                 default: continue;
             }
             ours = true;
         }
-        if (ours && Wanted) Publish(world);
+        if (ours && (Wanted || Coop.Asked)) Publish(world);
     }
 
     // Squads that run themselves, like the townspeople in the Fiefdom mod, get their orders from whoever runs them

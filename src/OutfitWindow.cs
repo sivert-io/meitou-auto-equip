@@ -54,7 +54,7 @@ sealed class OutfitWindow(ModContext context)
             else OutfitSystem.Published = OutfitView.Empty;
         }
         // The simulation's own turns don't come while paused
-        if (open && frame.Paused && Environment.TickCount64 - _asked > 2000) Send(new RefreshCommand { Tick = context.Tick });
+        if (open && Coop.Due(frame.Paused, _asked, 2000)) Send(new RefreshCommand { Tick = context.Tick });
     }
 
     void Send(SimCommand command)

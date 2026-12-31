@@ -15,7 +15,9 @@ public sealed class AutoEquipMod : IMod
         context.RegisterCommand("outfitter.refresh", new RefreshCodec());
         context.RegisterCommand("outfitter.focus", new FocusCodec());
         context.RegisterCommand("outfitter.go", new GoCodec());
+        context.RegisterSnapshotExtra("outfitter.view", new SharedCodec<OutfitView>());
         context.AddSystem("outfitter", build => new OutfitSystem(build.Find<PopulationSystem>(), context.Folder), SystemAnchor.End);
+        context.AddFrame(frame => OutfitSystem.Receive(frame.Snapshot));
         var window = new OutfitWindow(context);
         window.Register();
         context.AddFrame(window.Frame);
