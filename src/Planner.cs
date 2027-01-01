@@ -115,12 +115,12 @@ sealed class Planner(PopulationData data, Scores scores)
         foreach (var p in people)
             if (p.Focus == Focus.Fists && Worn(p.Inventory, Weapon) is { LockedOn: false }) changes.Add(new Change(p, Weapon, null));
         foreach (var (slot, items) in pool) Share(slot, items, [.. people.Where(p => p.Focus != Focus.Leave && SlotsFor(p).Contains(slot) && Worn(p.Inventory, slot) is not { IsLocked: true })], changes);
-        var taken = new HashSet<ItemInstance>();
+        var taken = new Dictionary<ItemInstance, int>();        // how many people get a part of each stack
         foreach (var p in people)
             if (p.Focus == Focus.Crossbow && (changes.Find(c => c.Who == p && c.Slot == Crossbow)?.Item?.Item ?? Worn(p.Inventory, Crossbow)) is { } bow
                 && !p.Inventory.All().Any(i => Loads(bow, i)) && Spare(world, people, p, bow, taken) is { } bolts)
             {
-                taken.Add(bolts.Item);
+                taken[bolts.Item] = taken.GetValueOrDefault(bolts.Item) + 1;
                 changes.Add(new Change(p, Bolts, bolts));
             }
         return changes;
@@ -138,12 +138,16 @@ sealed class Planner(PopulationData data, Scores scores)
     }
 
     // Bolts from storage first, then from someone who isn't set to use a crossbow
-    Found? Spare(World world, IReadOnlyList<Person> people, Person p, ItemInstance bow, HashSet<ItemInstance> taken) =>
-        Storages(world).Where(s => Close(s.Site.Position, p.At)).OrderBy(s => Flat(s.Site.Position, p.At))
+    // A stack nobody gets yet, or else a part of one
+    Found? Spare(World world, IReadOnlyList<Person> people, Person p, ItemInstance bow, Dictionary<ItemInstance, int> taken)
+    {
+        var all = Storages(world).Where(s => Close(s.Site.Position, p.At)).OrderBy(s => Flat(s.Site.Position, p.At))
             .SelectMany(s => s.Storage.Items.Select(i => new Found(i, null, s.Site.Id, s.Site.CustomName is { Length: > 0 } name ? name : s.Site.Name, s.Site.Position)))
             .Concat(people.Where(o => o != p && o.Focus is not (Focus.Crossbow or Focus.Leave) && Worn(o.Inventory, Crossbow) is null && Close(o.At, p.At))
                 .SelectMany(o => o.Inventory.Items.Select(i => new Found(i, o, "", o.Cold.Name, o.At))))
-            .FirstOrDefault(f => !f.Item.IsLocked && !taken.Contains(f.Item) && Loads(bow, f.Item));
+            .Where(f => !f.Item.IsLocked && Loads(bow, f.Item)).ToList();
+        return all.Find(f => !taken.ContainsKey(f.Item)) ?? all.Find(f => f.Item.Quantity > taken[f.Item]);
+    }
 
     // One step at a time: the free piece or the trade that helps the most, until nothing helps enough. A trade counts what both of them get out of
     // it, and good fighters count more, so nobody gives up their armour for next to nothing

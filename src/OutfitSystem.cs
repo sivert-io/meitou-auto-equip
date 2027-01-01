@@ -149,6 +149,8 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : IModSav
     static bool Free(CharacterCold cold) =>
         cold.Medical is not { Incapacitated: true } && cold.InSomething == HeldState.None && cold.Carrying.IsNone && cold.CarriedBy.IsNone && !cold.InCombat;
 
+    static bool Fighting(CharacterCold cold) => cold.InCombat || cold.Medical is { Incapacitated: true };
+
     // ---- Doing it
 
     void Start(World world, ulong who)
@@ -164,10 +166,22 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : IModSav
         _full.Clear();
         _off.Clear();
         _outOfReach.Clear();
-        foreach (var change in planner.Plan(world, People(world)))
-            if (who == 0 || change.Who.Lasting == who) _errands.Add(new Errand { Who = change.Who.Lasting, Slot = change.Slot, Item = change.Item?.Item });
+        var plan = planner.Plan(world, People(world));
+        if (who != 0) plan = Needed(planner, plan, who);
+        foreach (var change in plan)
+            _errands.Add(new Errand { Who = change.Who.Lasting, Slot = change.Slot, Item = change.Item?.Item });
         if (_errands.Count > 0) Work(world);
         else Clan.Post(world, "Auto Equip: everyone already has the best you own.");
+    }
+
+    // One person's changes, and those of everyone who gives up something they have on for it, or they'd be left without
+    static List<Change> Needed(Planner planner, List<Change> plan, ulong who)
+    {
+        var needed = plan.Where(c => c.Who.Lasting == who).ToList();
+        for (int i = 0; i < needed.Count; i++)
+            if (needed[i].Item is { Holder: { } holder } found && planner.Worn(holder.Inventory, needed[i].Slot) == found.Item
+                && plan.Find(c => c.Who == holder && c.Slot == needed[i].Slot) is { } theirs && !needed.Contains(theirs)) needed.Add(theirs);
+        return needed;
     }
 
     // Whether my Alarm Bell mod is there and rings: people have a place to be then
@@ -177,9 +191,15 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : IModSav
     void Stop(World world)
     {
         foreach (var p in People(world))
-            if (_errands.Find(e => e.Who == p.Lasting && e.Walking) is { } errand && Ours(p.Cold, errand)) PlayerOrders.Stop(world, p.Slot, p.Cold);
+            if (_errands.Find(e => e.Who == p.Lasting && e.Walking) is { } errand) Halt(world, p, errand);
         _errands.Clear();
         _off.Clear();
+    }
+
+    // Ends the walk. With more orders behind it they finish it instead, because stopping would take those away too
+    static void Halt(World world, Person who, Errand errand)
+    {
+        if (Ours(who.Cold, errand) && who.Cold.OrderQueue.Count == 1) PlayerOrders.Stop(world, who.Slot, who.Cold);
     }
 
     static bool Ours(CharacterCold cold, Errand errand) =>
@@ -200,11 +220,26 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : IModSav
                 continue;
             }
             busy.Add(errand.Who);
+            if (who.Focus == Focus.Leave)       // picked after the run started
+            {
+                if (errand.Walking) Halt(world, who, errand);
+                _errands.Remove(errand);
+                continue;
+            }
             if (errand.Item is null)
             {
-                var worn = planner.Worn(who.Inventory, errand.Slot);
-                if (TakeOff(planner, who, errand.Slot)) End(errand, true);
-                else if (worn is { LockedOn: false } && Nearest(world, who.At, worn) is not null) (errand.Item, errand.PutAway) = (worn, true);
+                if (Fighting(who.Cold))
+                {
+                    Wait(errand);
+                    continue;
+                }
+                // Until nothing is left, they can have one on the back and one on the hip
+                if (TakeOff(planner, who, errand.Slot))
+                {
+                    if (planner.Worn(who.Inventory, errand.Slot) is null) End(errand, true);
+                }
+                else if (planner.Worn(who.Inventory, errand.Slot) is { LockedOn: false } worn && errand.Tries++ < 3 && Nearest(world, who.At, worn) is not null)
+                    _errands.Insert(_errands.IndexOf(errand), new Errand { Who = who.Lasting, Item = worn, PutAway = true });
                 else End(errand, false);
                 continue;
             }
@@ -282,6 +317,11 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : IModSav
                 End(errand, false);
                 return;
             }
+            if (Fighting(holder.Cold))
+            {
+                Wait(errand);
+                return;
+            }
             if (!busy.Add(holder.Lasting)) return;
             if (Reach(world, errand, who, holder.At)) Swapped(world, planner, errand, who, Swap(world, planner, people, who, item, errand.Slot, holder.Inventory, holder, null));
             return;
@@ -338,7 +378,7 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : IModSav
     {
         if ((errand.Spent += StepTicks) > Longest || Planner.Flat(who.At, to) > TooFar)
         {
-            if (Ours(who.Cold, errand)) PlayerOrders.Stop(world, who.Slot, who.Cold);
+            Halt(world, who, errand);
             End(errand, false, "too far or too long");
             return false;
         }
@@ -359,12 +399,12 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : IModSav
         float away = Planner.Flat(who.At, to);
         if (production?.AtInventory(world, world.Characters.Next[who.Slot], storage!) == true || (production is null || !walking && errand.Tries > 2) && MathF.Abs(who.At.Y - to.Y) < Floor && away < (walking || errand.Tries == 0 ? Arm : StoppedArm))
         {
-            if (walking) PlayerOrders.Stop(world, who.Slot, who.Cold);
+            if (walking) Halt(world, who, errand);
             return true;
         }
         if (walking)
         {
-            if (Planner.Flat(errand.Sent, to) > 150) Send(world, errand, who, to);      // the one they're walking to has moved on
+            if (Planner.Flat(errand.Sent, to) > 150 && who.Cold.OrderQueue.Count == 1) Send(world, errand, who, to);      // the one they're walking to has moved on
             return false;
         }
         if (errand.Tries++ < (errand.PutAway ? 3 : MostTries)) Send(world, errand, who, to);
@@ -423,13 +463,37 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : IModSav
         return true;
     }
 
+    // Bolts. When more people are coming for the same stack, each takes an equal part
     bool Take(Person who, ItemInstance item, Inventory from, Person? holder)
     {
+        int had = item.Quantity, sharing = Math.Max(1, _errands.Count(e => e.Item == item && e.Slot == Planner.Bolts)), part = (had + sharing - 1) / sharing;
+        if (part < had)
+        {
+            if (!from.All().Contains(item)) return false;
+            var mine = item.WithQuantity(part);
+            mine.Rotated = false;
+            int got = who.Inventory.Add(mine) ? part : part - mine.Quantity;
+            item.Quantity -= got;
+            if (got > 0)
+            {
+                Refresh(who.Cold);
+                if (holder is not null) Refresh(holder.Cold);
+                return true;
+            }
+            _full.Add($"{item.Name.Trim()} ({who.Cold.Name})");
+            return false;
+        }
         if (Out(from, item) is not { } undo) return false;
         item.Rotated = false;
         if (!who.Inventory.Add(item))
         {
             undo();
+            if (item.Quantity < had)        // not all of them, but they have bolts
+            {
+                Refresh(who.Cold);
+                if (holder is not null) Refresh(holder.Cold);
+                return true;
+            }
             _full.Add($"{item.Name.Trim()} ({who.Cold.Name})");
             return false;
         }
