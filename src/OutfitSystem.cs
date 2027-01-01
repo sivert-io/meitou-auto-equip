@@ -14,9 +14,15 @@ using Meitou.Simulation.Production;
 
 namespace AutoEquip;
 
+// One simulation side for each clan
+sealed class OutfitClans(Func<OutfitSystem> make) : PerClan<OutfitView>(make), IModSaveData, IPausedCommandHandler
+{
+    protected override object Send(List<(int Clan, OutfitView View)> all) => Coop<OutfitView>.Send(all);
+}
+
 // Makes the plan while the window is open, and sees the changes through once you say so. Only what everyone's gear should be best for is saved:
 // each swap happens in one go, so when you load a game in the middle of it nothing is missing
-sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSystem, IModSaveData, IWorldReady, IPausedCommandHandler, ISnapshotSource
+sealed class OutfitSystem(PopulationSystem? population, string folder) : IModSaveData, IClanBrain<OutfitView>
 {
     const long PlanEveryMs = 2000;      // real time, so game speed doesn't make it work harder
     const int StepTicks = 10;
@@ -54,10 +60,20 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
     Scores? _scores;
     Planner? _planner;
 
-    object? ISnapshotSource.Publish(World world) => Coop<OutfitView>.Send(Published);
+    public OutfitView Shown => Published;
+
+    object IClanBrain<OutfitView>.Blank => OutfitView.Empty;
+
+    object IClanBrain<OutfitView>.Screen
+    {
+        get => Shown;
+        set => Put((OutfitView)value);
+    }
 
     // On a player's side of a shared game
-    internal static void Receive(WorldSnapshot snapshot) => Coop<OutfitView>.Receive(snapshot, got => Published = got);
+    internal static void Receive(WorldSnapshot snapshot) => Coop<OutfitView>.Receive(snapshot, Put);
+
+    static void Put(OutfitView got) => Published = got;
 
     public void Ready(World world, bool fromSave)
     {
@@ -79,7 +95,7 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
         if (_errands.Count > 0 && Alarm)
         {
             Stop(world);
-            world.PostAll($"Auto Equip: stopped because the alarm bell rings. {_done} pieces of gear changed so far.");
+            Clan.Post(world, $"Auto Equip: stopped because the alarm bell rings. {_done} pieces of gear changed so far.");
         }
         if (_errands.Count > 0 && world.Tick % StepTicks == 0) Work(world);
         if (Wanted || Coop.Asked)
@@ -120,7 +136,7 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
         var table = world.Characters;
         for (int slot = 0; slot < table.HighWater; slot++)
         {
-            if (table.Cold(slot) is not { IsPlayer: true, DiedTick: < 0, IsImprisoned: false, Inventory: { } inventory } cold || cold.Faction != world.Player.Faction) continue;
+            if (Clan.Ours(world, slot) is not { IsPlayer: true, DiedTick: < 0, IsImprisoned: false, Inventory: { } inventory } cold || cold.Faction != Clan.Faction) continue;
             if (SquadRegistry.IsAnimal(cold) || cold.SlaveState != 0 || !Led(world, cold)) continue;
             var id = table.IdOf(slot);
             ulong lasting = world.LastingIds.GetOrGive(id).Value;
@@ -140,7 +156,7 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
         if (Plans() is not { } planner) return;
         if (Alarm)
         {
-            world.PostAll("Auto Equip: not while the alarm bell rings.");
+            Clan.Post(world, "Auto Equip: not while the alarm bell rings.");
             return;
         }
         if (_errands.Count > 0) Stop(world);
@@ -151,11 +167,12 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
         foreach (var change in planner.Plan(world, People(world)))
             if (who == 0 || change.Who.Lasting == who) _errands.Add(new Errand { Who = change.Who.Lasting, Slot = change.Slot, Item = change.Item?.Item });
         if (_errands.Count > 0) Work(world);
-        else world.PostAll("Auto Equip: everyone already has the best you own.");
+        else Clan.Post(world, "Auto Equip: everyone already has the best you own.");
     }
 
     // Whether my Alarm Bell mod is there and rings: people have a place to be then
-    static bool Alarm => AppDomain.CurrentDomain.GetData("sivert.alarmbell.ringing") is Func<bool> { } ringing && ringing();
+    static bool Alarm => AppDomain.CurrentDomain.GetData("sivert.alarmbell.ringing.clan") is Func<int, bool> { } theirs ? theirs(Clan.Faction)
+        : AppDomain.CurrentDomain.GetData("sivert.alarmbell.ringing") is Func<bool> { } ringing && ringing();
 
     void Stop(World world)
     {
@@ -209,7 +226,7 @@ sealed class OutfitSystem(PopulationSystem? population, string folder) : ITickSy
         string done = _done == 1 ? "1 piece of gear changed" : $"{_done} pieces of gear changed";
         int missed = _failed - _full.Count;
         string full = _full.Count == 0 ? "" : " No room for: " + string.Join(", ", _full) + ".";
-        world.PostAll($"Auto Equip: done, {done}.{full}" + (missed > 0 ? $" {missed} couldn't be reached or didn't fit." : ""));
+        Clan.Post(world, $"Auto Equip: done, {done}.{full}" + (missed > 0 ? $" {missed} couldn't be reached or didn't fit." : ""));
         _next = 0;
     }
 

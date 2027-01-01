@@ -47,7 +47,7 @@ sealed class Planner(PopulationData data, Scores scores)
     public static IEnumerable<(BuildSite Site, Machine Machine, Inventory Storage)> Storages(World world)
     {
         foreach (var machine in world.Machines.All)
-            if (machine.Storage is { } storage && world.Buildings.Find(machine.Site) is { Complete: true } site && site.Owner == world.Player.Faction)
+            if (machine.Storage is { } storage && world.Buildings.Find(machine.Site) is { Complete: true } site && site.Owner == Clan.Faction)
                 yield return (site, machine, storage);
     }
 
